@@ -2,8 +2,8 @@
 # Ставит помощника и тестовую карточку на виртуальный телефон и делает снимки.
 set -x
 mkdir -p shots
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb install -r fake/build/outputs/apk/debug/fake-debug.apk
+adb install -r out/shop-helper.apk
+adb install -r out/fake.apk
 adb shell settings put secure enabled_accessibility_services kz.shophelper/kz.shophelper.Svc
 adb shell settings put secure accessibility_enabled 1
 sleep 5
