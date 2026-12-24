@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">Помощник покупок</string>
+  <string name="svc">Показывает кнопку поверх Pinduoduo. Читает экран только в Pinduoduo, чтобы узнать карточку товара, и не читает экраны оплаты и адреса. Без ключа Claude прочитанное не покидает телефон.</string>
+</resources>

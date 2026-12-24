@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{--v:#5b534b;--ink:#1d1d1f;--mut:#5c5c5f;--card:#fff;--soft:#f1f1ef;--line:#e2e2df}
+@media(prefers-color-scheme:dark){:root{--ink:#f1f1ef;--mut:#adadb0;--card:#2a2a2c;--soft:#38383b;--line:#47474a}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}body{margin:0;background:transparent;color:var(--ink);font:16px/1.4 Roboto,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.pan{position:fixed;left:8px;right:8px;bottom:8px;background:var(--card);color:var(--ink);border-radius:26px;box-shadow:0 10px 36px #0006;max-height:var(--h,82vh);overflow:auto;font-size:15px;animation:up .22s}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.hd{display:flex;gap:12px;align-items:center;padding:14px 8px 14px 16px;background:var(--v);color:#fff}.hd>svg{width:46px;height:46px;flex:none}.hd div{flex:1}.hd b{display:block;font-size:20px;line-height:1.15;font-weight:700}.hd span{font-size:14px;line-height:1.3;display:block;margin-top:3px}
+.hd button{width:40px;height:44px;display:grid;place-items:center;font-size:24px;flex:none}
+.in{padding:14px 16px 16px}.sum{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.sum b{font-size:36px;line-height:1;font-weight:800;letter-spacing:-.02em}.m{color:var(--mut)}
+.cmp{margin:14px 0 6px}.cmp div{display:grid;grid-template-columns:104px 1fr auto;gap:8px;align-items:center;font-size:14px;margin:5px 0}.cmp i{display:block;height:16px;border-radius:5px;background:#c9c5bf}.cmp div:first-child i{background:var(--v)}.cmp span:last-child{font-weight:600}
+details{border-top:1px solid var(--line)}summary{list-style:none;display:flex;gap:10px;align-items:center;min-height:52px;cursor:pointer;padding:6px 0}summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px auto;flex:none}[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+summary b{display:block;font-weight:600;line-height:1.25}summary span{font-size:14px;color:var(--mut);display:block;line-height:1.3}
+.bd{padding:0 0 14px}.bd p{margin:0 0 8px}.q{padding:8px 12px;background:var(--soft);border-radius:12px;margin-top:6px;font-size:14px}.q small{display:block;color:var(--mut);font-size:13px}
+.op{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:var(--soft);margin-bottom:6px;font-size:14px}.op b{white-space:nowrap;flex:none}.op small{display:block;color:var(--mut);font-size:13px}.op.w{box-shadow:inset 0 0 0 2px var(--v)}
+.kg{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:8px 0}.kg span{display:flex;align-items:center;gap:6px;font-weight:600}.kg button{width:44px;height:44px;border-radius:50%;background:var(--soft);text-align:center;font-size:21px}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.set.one{grid-template-columns:1fr}.set label{font-size:13px;color:var(--mut)}input,select{display:block;width:100%;height:46px;margin-top:4px;font:500 16px system-ui,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:0 10px}
+.go{display:block;width:100%;min-height:52px;border-radius:16px;background:var(--ink);color:var(--card);text-align:center;font-weight:700;font-size:17px;margin-top:10px}.lnk{display:block;width:100%;text-align:center;min-height:44px;line-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.st{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:10px 0}.st i{width:32px;height:32px;border-radius:50%;background:var(--v);color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center}.st b{display:block}.st span{color:var(--mut);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.seg button{min-height:42px;padding:0 13px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:15px;font-weight:500}.seg [aria-pressed=true]{background:var(--ink);color:var(--card)}
+.wide{grid-column:1/-1}.lb{font-size:13px;color:var(--mut);margin-top:10px}.go2{background:var(--soft);color:var(--ink)}
+</style></head><body><div class="pan" id="pan"></div><script>
+{
+const $=i=>document.getElementById(i),A=window.App,T=n=>Math.round(n).toLocaleString('ru-RU')+' ₸',K=(n,d=1)=>n.toLocaleString('ru-RU',{maximumFractionDigits:d}),R=n=>T(Math.round(n/100)*100);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const face=m=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#e9ad66" d="M5 15h38v24a4 4 0 01-4 4H9a4 4 0 01-4-4z"/><path fill="#cf8d45" d="M9 6h30l4 9H5z"/><path fill="#fbe3bd" d="M20 6h8l1 9v6H19v-6z"/><g fill="none" stroke="#3a2412" stroke-width="2.6" stroke-linecap="round">${{z:'<path d="M12 28q3 3 6 0M30 28q3 3 6 0M22 35h4"/>',ok:'<path d="M15 26v2M33 26v2M18 33q6 6 12 0"/>',mid:'<path d="M15 27v2M33 27v2M20 36h8M30 22l6 1"/>',bad:'<path d="M12 23l6 3M36 23l-6 3M15 29v1M33 29v1M19 38q5-5 10 0"/>'}[m]}</g></svg>`;
+const CITY={'Алматы':4.09,'Астана':4.49,'Шымкент':4.29,'Другой город':4.59},PAY=[['kaspi','Kaspi Gold'],['card','Другая карта'],['we','WeChat Pay']],V={ok:'#1c7d52',mid:'#9a6410',bad:'#b83a2a',z:'#5b534b'};
+let S={name:'',cargo:0,days:'',city:'Другой город',jana:4.59,own:0,fee:3,bank:2,pay:'kaspi'},C={cny:68.88,usd:461.66,eur:493.19,src:'Нацбанк РК, 24.12.2026'},P={id:-1},ai=null,busy=0,err='',price=0,kg=0,kgGuess=false,free=false,loc=0,view='',opened=new Set();
+const today=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
+function ways(){const f=S.fee/100,cn=S.own||C.cny,e=price*cn/C.eur,we=S.pay==='we',w=[];let duty=0,imp=0,dv=0;
+ if(today()<20270101){if(e>200||kg>31)duty=Math.max(.15*Math.max(0,e-200),2*Math.max(0,kg-31))}else if(e>200){duty=Math.max(.05*e,kg);imp=(e+duty)*.16;dv=duty*.16}
+ const way=(k,n,vat,rate,we,days)=>{const g=price*cn*(we?1:1+S.bank/100),v=vat?g*.16:0,c=we?0:(g+v)*f,ship=kg*rate*C.usd,d=(duty+(vat?dv:imp))*C.eur;return{k,n,g,v,c,ship,d,we,days,s:g+v+c+ship+d,cart:price*(vat?1.16:1)*(we?1:1+f)}};
+ if(free&&kg<10)w.push(way('free','Бесплатная доставка',1,0,false,'11–20 рабочих дней'));if(kg){if(S.cargo)w.push(way('own',S.name||'Моё карго',0,S.cargo,we,S.days||'срок уточните'));w.push(way('jana','Jańa Post',0,S.jana,we,'12–20 дней'))}
+ return w.sort((a,b)=>a.s-b.s)}
+function verdict(w){const cp=(P.bad||[]).find(x=>x.includes('копию'));
+ if(cp)return['bad','Лучше не брать',cp];if(ai&&ai.verdict==='bad')return['bad','Лучше не брать',ai.reason];
+ if(w&&loc&&w.s>=loc)return['mid','Дешевле купить здесь',`В Казахстане на ${R(w.s-loc)} дешевле, и ждать не надо`];
+ if(ai)return ai.verdict==='ok'?['ok','Можно брать',ai.reason]:['mid','Есть сомнения',ai.reason];
+ if(P.bad&&P.bad.length)return['mid','Есть сомнения',P.bad[0]];
+ if((P.good||[]).length>1)return['ok','Плохих признаков нет',P.good[0]];
+ return['mid','Проверьте магазин','На экране мало данных, пролистайте до отзывов']}
+const head=(f,t,x,g)=>`<div class="hd">${face(f)}<div><b>${esc(t)}</b><span>${esc(x)}</span></div>${g?'<button id="gear" aria-label="Настройки"><svg width="21" height="21" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h7M15 5h2M3 10h2M10 10h7M3 15h8M16 15h1"/><circle cx="12.5" cy="5" r="2"/><circle cx="7.5" cy="10" r="2"/><circle cx="13.5" cy="15" r="2"/></svg></button>':''}<button id="x" aria-label="Закрыть">×</button></div>`;
+const fold=(id,a,b,x)=>`<details data-d="${id}"${opened.has(id)?' open':''}><summary><div><b>${esc(a)}</b><span>${esc(b)}</span></div></summary><div class="bd">${x}</div></details>`;
+const seg=(k,l,v)=>`<div class="seg">${l.map(x=>`<button data-s="${k}" data-v="${esc(x[0])}" aria-pressed="${x[0]===v}">${esc(x[1])}</button>`).join('')}</div>`,inp=(i,l,v,t='decimal',ph='')=>`<label>${l}<input id="${i}" inputmode="${t}" value="${esc(v||'')}" placeholder="${esc(ph)}"></label>`;
+function color(k){document.documentElement.style.setProperty('--v',V[k])}
+function settings(){color('z');return head('z','Ваши условия','Заполните один раз',0)+`<div class="in"><div class="set">${inp('s-name','Моё карго',S.name,'text','Название')}${inp('s-cargo','Цена, $ за кг',S.cargo)}${inp('s-days','Срок карго',S.days,'text','10–15 дней')}${inp('s-jana','Jańa Post, $ за кг',S.jana)}</div><div class="lb">Мой город</div>${seg('city',Object.keys(CITY).map(c=>[c,c]),S.city)}<div class="lb">Обычно плачу</div>${seg('pay',PAY,S.pay)}
+${fold('cur','Курс и комиссии',`1 ¥ = ${K(S.own||C.cny,2)} ₸, ${S.own?'ваш':C.src}`,`<div class="set">${inp('s-own','Свой курс ¥',S.own,'decimal','авто: '+K(C.cny,2))}${inp('s-fee','Комиссия карты, %',S.fee)}${inp('s-bank','Наценка банка, %',S.bank)}</div>`)}<button class="go" id="done">Готово</button></div>`}
+function order(){const w=ways()[0],st=[ai&&ai.tip&&ai.tip[0]?ai.tip:['Выберите вариант и размер','Сверьте с таблицей размеров продавца'],w.k==='free'?['Адрес: Казахстан','Выберите пункт выдачи «Казпочты» или Jańa Post']:[`Адрес: склад «${w.n}» в Китае`,'Скопируйте его из приложения карго вместе со своим кодом'],[`Оплата: ${w.we?'WeChat Pay':S.pay==='kaspi'?'Kaspi Gold':S.pay==='we'?'карта, WeChat здесь может не сработать':'карта'}`,`В корзине должно быть около ¥${K(w.cart,2)}. Если больше, проверьте количество и доставку`],[w.ship?`При получении: около ${T(w.ship)}`:'За доставку платить не нужно',w.ship?'Это оплата карго за вес':`Ждать ${w.days}`]];
+ color('ok');return head('ok','Как заказать',`${w.n}, всего ${T(w.s)}`,0)+`<div class="in">${st.map((x,i)=>`<div class="st"><i>${i+1}</i><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div></div>`).join('')}<button class="go" id="bk">Назад к товару</button></div>`}
+function main(){const all=ways(),w=all[0],v=price?verdict(w):['mid','Не вижу цену','Впишите её в строке «Доставка»'],mx=w?Math.max(w.s,loc):1;color(v[0]);if(!price)opened.add('ship');
+ const sum=w?`<b>${T(w.s)}</b><span class="m">с доставкой</span>`:price?`<b>${T(price*(S.own||C.cny)*(1+S.bank/100)*(1+S.fee/100))}</b><span class="m">без доставки, нужен вес</span>`:'<b>¥ ?</b>';
+ const good=(P.good||[]).map(x=>`<p>＋ ${esc(x)}</p>`).join('')+(P.bad||[]).map(x=>`<p>! ${esc(x)}</p>`).join('')+'<p class="m">Это только признаки. По экрану подлинность не доказать.</p>',a=ai||{};
+ return head(v[0],v[1],v[2]||'',1)+`<div class="in"><div class="m">${esc(a.title||P.title||'Товар')}</div><div class="sum">${sum}</div>
+${w&&loc?`<div class="cmp"><div><span>Из Китая</span><i style="width:${w.s/mx*100}%"></i><span>${T(w.s)}</span></div><div><span>В Казахстане</span><i style="width:${loc/mx*100}%"></i><span>${T(loc)}</span></div></div>`:'<div style="height:10px"></div>'}
+${fold('ship',w?w.n:'Доставка',w?`${kg?'Самый дешёвый способ':'Впишите вес, чтобы сравнить с карго'}, ${w.days}`:'Впишите вес посылки',all.map((x,i)=>`<div class="op${i?'':' w'}"><span>${esc(x.n)}<small>товар ${T(x.g)}${x.v?`, НДС ${T(x.v)}`:''}${x.c?`, комиссия ${T(x.c)}`:''}${x.d?`, пошлина ${T(x.d)}`:''}, доставка ${T(x.ship)}</small></span><b>${T(x.s)}</b></div>`).join('')+(free&&kg>=10?'<p class="m">Бесплатная доставка только до 10 кг.</p>':'')+`<div class="set">${inp('price','Цена, ¥',price)}${inp('kg','Вес посылки, кг'+(kgGuess?' (примерно)':''),kg)}</div><div class="lb">Отметка Free Shipping to Kazakhstan</div>${seg('free',[['1','Есть'],['0','Нет']],free?'1':'0')}<div class="lb">Чем платите</div>${seg('pay',PAY,S.pay)}`)}
+${fold('loc',loc?'Цена в Казахстане':'Не дешевле ли у нас?',loc?T(loc):'Впишите цену с Kaspi, и сравню',`<div class="set">${inp('loc','Цена у нас, ₸',loc,'numeric')}</div><button class="lnk" id="kaspi">Найти такой же на Kaspi</button>`)}
+${fold('shop',a.shop?.[0]||'Магазин',a.shop?.[1]||((P.good||[]).concat(P.bad||[])[0]||'Признаков на экране не видно'),good)}
+${fold('rev',a.rev?.[0]||'Отзывы',a.rev?.[1]||(busy?'Читаю…':P.key?'Откройте отзывы в приложении и нажмите «Прочитать ещё раз»':'Прочитаю, если добавить ключ Claude'),(Array.isArray(a.quotes)?a.quotes:[]).map(q=>`<div class="q">${esc(q)}</div>`).join('')+(P.key?`<button class="go go2" id="ask"${busy?' disabled':''}>${busy?'Читаю…':'Прочитать ещё раз'}</button><p class="m">Вижу только те отзывы, которые вы пролистали.</p>`:'<button class="go go2" id="app">Добавить ключ</button>'))}
+${err?`<p class="m">${esc(err)}</p>`:''}${w?'<button class="go" id="ord">Как заказать</button>':''}<button class="lnk" id="tr">Перевести всё в Google Переводчике</button></div>`}
+function draw(){const y=$('pan').scrollTop;$('pan').innerHTML=view==='set'?settings():view==='order'&&ways()[0]?order():main();$('pan').scrollTop=y;fit()}
+function fit(){A.height($('pan').offsetHeight+16)}
+const n=t=>Math.max(0,parseFloat(String(t).replace(/\s/g,'').replace(',','.'))||0),save=()=>A.save(JSON.stringify(S)),go=v=>{view=v;draw();$('pan').scrollTop=0};
+window.load=(d,s,c,h)=>{document.documentElement.style.setProperty('--h',h+'px');S={...S,...s};C={...C,...c};if(d.id!==P.id){ai=null;err='';busy=0;price=d.prices?.[0]||0;kg=d.kg||0;kgGuess=false;free=!!d.free;loc=0;opened.clear()}else{if(!price)price=d.prices?.[0]||0;if(!kg)kg=d.kg||0;free=free||!!d.free}P=d;view=d.product===false&&!price?'set':'';draw();$('pan').scrollTop=0;if(d.key&&!ai&&!busy&&price){busy=1;draw();A.ask()}};
+window.answer=(id,r,e)=>{if(id!==P.id)return;busy=0;err=e||'';if(r){ai=r;if(!price&&r.price>0)price=+r.price;if(!kg&&r.kg>0){kg=+r.kg;kgGuess=!r.kgExact}}draw()};
+$('pan').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.id;
+ if(i==='x')return A.close();if(i==='gear')return go('set');if(i==='ord')return go('order');if(i==='bk'||i==='done')return P.product===false&&!price?A.close():go('');
+ if(i==='kaspi')return A.open('https://kaspi.kz/shop/search/?text='+encodeURIComponent((ai&&ai.title)||P.title||''));if(i==='tr')return A.translate();if(i==='app')return A.app();if(i==='ask'){busy=1;err='';draw();return A.ask()}
+ if(b.dataset.s){const k=b.dataset.s,v=b.dataset.v;if(k==='free')free=v==='1';else{S[k]=v;if(k==='city')S.jana=CITY[v];save()}draw()}};
+$('pan').addEventListener('toggle',e=>{const d=e.target.dataset.d;if(d){e.target.open?opened.add(d):opened.delete(d);fit()}},true);
+$('pan').addEventListener('input',e=>{const i=e.target.id,v=e.target.value;if(i==='s-name'||i==='s-days')S[i.slice(2)]=v.trim();else if(i.startsWith('s-'))S[i.slice(2)]=n(v);else return;save()});
+$('pan').addEventListener('change',e=>{const i=e.target.id,v=n(e.target.value);if(i==='price')price=v;else if(i==='kg'){kg=v;kgGuess=false}else if(i==='loc')loc=v;else return;setTimeout(draw,60)});
+}
+</script></body></html>
