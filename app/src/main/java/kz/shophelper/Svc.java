@@ -17,13 +17,13 @@ import java.util.*;
 import org.json.*;
 
 public class Svc extends AccessibilityService {
-  static final String PDD = "com.xunmeng.pinduoduo";
+  static final String TAG = "ShopHelper", PDD = "com.xunmeng.pinduoduo";
   final Handler ui = new Handler(Looper.getMainLooper());
   WindowManager wm; SharedPreferences p;
   LinearLayout bubble; ImageView dot; TextView chip; WindowManager.LayoutParams bp, wp;
   WebView web; boolean open, ready, awake, waiting;
   final LinkedHashSet<String> seen = new LinkedHashSet<>(); // текст одного товара, только в памяти
-  Info info; int id = 0; double lastPrice; String shot;
+  Info info; int id = 0, miss = 0; double lastPrice; String shot;
 
   @Override protected void onServiceConnected() {
     wm = (WindowManager) getSystemService(WINDOW_SERVICE);
@@ -55,6 +55,15 @@ public class Svc extends AccessibilityService {
     }
     return l;
   }
+  Runnable self() { return check; }
+  /** На экране другое приложение? Смотрим только имя пакета. */
+  boolean otherApp() {
+    for (AccessibilityWindowInfo w : getWindows()) {
+      AccessibilityNodeInfo r = w.getType() == AccessibilityWindowInfo.TYPE_APPLICATION ? w.getRoot() : null;
+      if (r != null && r.getPackageName() != null && !PDD.contentEquals(r.getPackageName())) return true;
+    }
+    return false;
+  }
   void collect(AccessibilityNodeInfo n, Set<String> out, int depth) {
     if (n == null || depth > 60 || out.size() > 500) return;
     if (n.isVisibleToUser() && !n.isPassword() && !n.isEditable()) {
@@ -67,7 +76,13 @@ public class Svc extends AccessibilityService {
   final Runnable check = () -> {
     waiting = false;
     List<AccessibilityNodeInfo> r = roots();
-    if (r.isEmpty()) { hide(); sleep(); if (bubble != null) bubble.setVisibility(View.GONE); return; }
+    if (r.isEmpty()) {
+      // при смене окон система на миг отдаёт пустой список: прячемся, только если Pinduoduo точно нет
+      boolean other = otherApp();
+      Log.i(TAG, "no shop: other=" + other + " miss=" + miss + " open=" + open);
+      if (!other && miss++ < (open ? 1000 : 4)) { waiting = true; ui.postDelayed(self(), 500); return; }
+      miss = 0; hide(); sleep(); if (bubble != null) bubble.setVisibility(View.GONE); return; }
+    miss = 0;
     if (bubble == null) makeBubble();
     if (open) return;
     bubble.setVisibility(View.VISIBLE);
@@ -144,6 +159,7 @@ public class Svc extends AccessibilityService {
   }
 
   void tap() {
+    Log.i(TAG, "tap open=" + open);
     if (open) return;
     read(roots(), true);
     if (info != null && info.secret) { Toast.makeText(this, "Экраны оплаты и адреса я не читаю", Toast.LENGTH_LONG).show(); return; }
@@ -170,8 +186,8 @@ public class Svc extends AccessibilityService {
   int maxH() { return (int) (getResources().getDisplayMetrics().heightPixels * .8); }
   @android.annotation.SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
   void show() {
-    if (open || roots().isEmpty()) return;
-    open = true;
+    if (open) return;
+    open = true; Log.i(TAG, "show");
     if (web == null) {
       web = new WebView(this) {
         @Override public boolean dispatchKeyEvent(KeyEvent e) {
@@ -183,7 +199,7 @@ public class Svc extends AccessibilityService {
       web.getSettings().setJavaScriptEnabled(true); web.getSettings().setBlockNetworkLoads(true); web.getSettings().setTextZoom(100);
       web.addJavascriptInterface(new Bridge(), "App");
       web.setWebViewClient(new WebViewClient() {
-        @Override public void onPageFinished(WebView v, String u) { ready = true; load(); }
+        @Override public void onPageFinished(WebView v, String u) { Log.i(TAG, "page ready"); ready = true; load(); }
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
       });
       web.loadUrl("file:///android_asset/panel.html");

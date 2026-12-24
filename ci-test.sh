@@ -13,8 +13,10 @@ adb logcat -c
 adb shell am start -n kz.shophelper/.Main; sleep 4; adb exec-out screencap -p > shots/1-main.png
 adb shell am start -n com.xunmeng.pinduoduo/kz.fakeshop.Card; sleep 3; adb exec-out screencap -p > shots/2-chip.png
 sleep 6; adb exec-out screencap -p > shots/3-bubble.png
-D=$(adb shell wm density | grep -o '[0-9]*' | tail -1); W=$(adb shell wm size | grep -o '[0-9]*x' | tail -1 | tr -d x)
+D=$(adb shell wm density | grep -o '[0-9]*' | tail -1); H=$(adb shell wm size | grep -o 'x[0-9]*' | tail -1 | tr -d x); W=$(adb shell wm size | grep -o '[0-9]*x' | tail -1 | tr -d x)
 adb shell input tap $((W - 37*D/160)) $((493*D/160)); sleep 9; adb exec-out screencap -p > shots/4-panel.png
+grep_log() { adb logcat -d -s ShopHelper chromium | tail -40; }; echo "=== LOG"; grep_log
+adb shell input tap $((W/2)) $((H - 105*D/160)); sleep 3; adb exec-out screencap -p > shots/4b-order.png
 adb shell input keyevent BACK; sleep 2; adb exec-out screencap -p > shots/5-closed.png
 adb shell input keyevent HOME; sleep 3; adb exec-out screencap -p > shots/6-home.png
 adb logcat -d > shots/log.txt
