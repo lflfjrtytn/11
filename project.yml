@@ -1,6 +1,6 @@
 name: ShopHelper
 options: { bundleIdPrefix: kz.shophelper, deploymentTarget: { iOS: "16.0" } }
-settings: { base: { SWIFT_VERSION: "5.0", CODE_SIGNING_ALLOWED: "NO", TARGETED_DEVICE_FAMILY: "1", MARKETING_VERSION: "1.0", CURRENT_PROJECT_VERSION: "1" } }
+settings: { base: { SWIFT_VERSION: "5.0", CODE_SIGNING_ALLOWED: "NO", TARGETED_DEVICE_FAMILY: "1", MARKETING_VERSION: "1.1", CURRENT_PROJECT_VERSION: "1" } }
 targets:
   ShopHelper:
     type: application

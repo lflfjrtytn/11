@@ -12,7 +12,7 @@ import WebKit
 
 final class Screen: UIViewController, WKScriptMessageHandler, WKNavigationDelegate {
   private let float = Floating(), server = Server(), reader = Reader(), work = DispatchQueue(label: "ocr", qos: .userInitiated)
-  private var web: WKWebView!, button = UIView(), label = UILabel(), hint = UILabel(), busy = false, loaded = false, shown = -1, running = false
+  private var web: WKWebView!, button = UIView(), label = UILabel(), hint = UILabel(), busy = false, loaded = false, shown = -1, frames = 0, running = false
 
   override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
   override func viewDidLoad() {
@@ -37,7 +37,7 @@ final class Screen: UIViewController, WKScriptMessageHandler, WKNavigationDelega
     Store.shared.refresh { [weak self] in self?.show(force: true) }
     NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.float.awake(); self?.show(force: false) }
     #if targetEnvironment(simulator)
-    if CommandLine.arguments.contains("-demo") { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.state(true); self.frame { Reader.recognize(Demo.card()) } } }
+    if CommandLine.arguments.contains("-demo") { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.state(true); self.frame { Reader.recognize(Demo.card(CommandLine.arguments.last ?? "")) } } }
     #endif
   }
   /// Имя модуля чтения экрана: при установке через Sideloadly оно меняется, поэтому берём из самого приложения.
@@ -68,7 +68,7 @@ final class Screen: UIViewController, WKScriptMessageHandler, WKNavigationDelega
       self.busy = true
       self.work.async {
         let l = autoreleasepool { read() }
-        DispatchQueue.main.async { self.busy = false; self.reader.feed(l); self.float.item = self.reader.item; if UIApplication.shared.applicationState == .active { self.show(force: false) } }
+        DispatchQueue.main.async { self.busy = false; self.reader.feed(l); self.frames += 1; self.float.status = self.reader.status; self.hint.text = "Снимков: \(self.frames). \(self.reader.status)\nОткройте Pinduoduo, окошко останется сверху"; self.float.item = self.reader.item; if UIApplication.shared.applicationState == .active { self.show(force: false) } }
       }
     }
   }
@@ -109,11 +109,19 @@ final class Screen: UIViewController, WKScriptMessageHandler, WKNavigationDelega
 #if targetEnvironment(simulator)
 /// Нарисованная карточка для автопроверки распознавания.
 enum Demo {
-  static func card() -> CGImage {
+  static func card(_ mode: String) -> CGImage {
     let f = UIGraphicsImageRendererFormat(); f.scale = 1
     return UIGraphicsImageRenderer(size: CGSize(width: 780, height: 1690), format: f).image { _ in
       UIColor.white.setFill(); UIRectFill(CGRect(x: 0, y: 0, width: 780, height: 1690))
-      for (n, x) in [("¥129", 64.0), ("Free Shipping to Kazakhstan", 28), ("加厚羽绒服男士冬季连帽短款外套保暖", 32), ("已拼2.3万件", 26), ("6年老店", 26), ("退货包运费", 26), ("重量: 900g", 26), ("¥149 单独购买", 28), ("¥129 发起拼单", 28)].enumerated() {
+      if mode == "list" {
+        for (n, t) in ["Набор инструментов из 46 предметов", "¥3.6", "Продажи магазина: 76K", "Обувная полка для хранения", "¥6.48", "退货包运费", "Ручки гелевые чёрные", "¥5.9"].enumerated() {
+          (t as NSString).draw(at: CGPoint(x: 40, y: 200 + n * 120), withAttributes: [.font: UIFont.systemFont(ofSize: t.hasPrefix("¥") ? 48 : 30), .foregroundColor: UIColor.black])
+        }
+        return
+      }
+      let ru: [(String, CGFloat)] = [("¥59.9", 60), ("Обувная полка для хранения, 5 ярусов", 32), ("Бесплатная доставка в Казахстан", 28), ("Продажи магазина: 77K", 26), ("Бесплатный возврат", 26), ("Отзывы покупателей", 28), ("Вес: 2.5 кг", 26)]
+      let zh: [(String, CGFloat)] = [("¥129", 64), ("Free Shipping to Kazakhstan", 28), ("加厚羽绒服男士冬季连帽短款外套保暖", 32), ("已拼2.3万件", 26), ("6年老店", 26), ("退货包运费", 26), ("重量: 900g", 26), ("¥149 单独购买", 28), ("¥129 发起拼单", 28)]
+      for (n, x) in (mode == "ru" ? ru : zh).enumerated() {
         (x.0 as NSString).draw(at: CGPoint(x: 40, y: 700 + n * 95), withAttributes: [.font: UIFont.systemFont(ofSize: x.1), .foregroundColor: UIColor.black])
       }
     }.cgImage!

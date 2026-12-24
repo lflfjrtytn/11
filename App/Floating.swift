@@ -8,6 +8,7 @@ final class Floating: NSObject, AVPictureInPictureSampleBufferPlaybackDelegate, 
   let view = UIView()
   let layer = AVSampleBufferDisplayLayer()
   var item: Item? { didSet { if item?.id != oldValue?.id { page = 0 }; draw() } }
+  var status = ""
   var running = false { didSet { draw() } }
   private(set) var page = 0
   private var pip: AVPictureInPictureController?
@@ -55,7 +56,7 @@ final class Floating: NSObject, AVPictureInPictureSampleBufferPlaybackDelegate, 
     CVPixelBufferLockBaseAddress(p, [])
     if let c = CGContext(data: CVPixelBufferGetBaseAddress(p), width: CVPixelBufferGetWidth(p), height: CVPixelBufferGetHeight(p), bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(p), space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) {
       c.translateBy(x: 0, y: Floating.size.height); c.scaleBy(x: 1, y: -1)
-      UIGraphicsPushContext(c); Card.draw(item, page: page, running: running); UIGraphicsPopContext()
+      UIGraphicsPushContext(c); Card.draw(item, page: page, running: running, status: status); UIGraphicsPopContext()
     }
     CVPixelBufferUnlockBaseAddress(p, [])
     var fd: CMVideoFormatDescription?
@@ -100,7 +101,7 @@ enum Card {
     while z > size * 0.62, (s as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: z, weight: w)]).width > r.width { z -= 1 }
     (s as NSString).draw(with: r, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: [.font: UIFont.systemFont(ofSize: z, weight: w), .foregroundColor: c, .paragraphStyle: p], context: nil)
   }
-  static func draw(_ item: Item?, page: Int, running: Bool) {
+  static func draw(_ item: Item?, page: Int, running: Bool, status: String) {
     let s = Floating.size
     UIColor.white.setFill(); UIRectFill(CGRect(origin: .zero, size: s))
     let v = item.map(verdict) ?? (.sleep, running ? "Жду товар" : "Помощник", running ? "Откройте карточку товара" : "Нажмите «Старт» в приложении")
@@ -111,6 +112,7 @@ enum Card {
     guard let i = item else {
       text("Читаю экран только на этом телефоне.", CGRect(x: 28, y: 176, width: 664, height: 44), 34, .semibold)
       text("Перед оплатой и перепиской выключите.", CGRect(x: 28, y: 228, width: 664, height: 44), 34, .regular, gray)
+      if running { text(status.isEmpty ? "Вижу строк: 0" : status, CGRect(x: 28, y: 300, width: 664, height: 40), 28, .regular, gray) }
       return
     }
     let w = Store.shared.ways(i).first

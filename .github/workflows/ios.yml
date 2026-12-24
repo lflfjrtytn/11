@@ -22,6 +22,7 @@ jobs:
           mkdir -p dist/check
           xcrun simctl launch $D kz.shophelper.ios; sleep 12; xcrun simctl io $D screenshot dist/check/1-start.png
           xcrun simctl terminate $D kz.shophelper.ios; xcrun simctl launch $D kz.shophelper.ios -demo; sleep 25; xcrun simctl io $D screenshot dist/check/2-item.png
+          for m in ru list; do xcrun simctl terminate $D kz.shophelper.ios; xcrun simctl launch $D kz.shophelper.ios -demo $m; sleep 25; xcrun simctl io $D screenshot dist/check/3-$m.png; done
           xcrun simctl spawn $D launchctl list | grep shophelper
       - if: always()
         run: |
