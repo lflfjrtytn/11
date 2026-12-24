@@ -1,0 +1,32 @@
+name: ShopHelper
+options: { bundleIdPrefix: kz.shophelper, deploymentTarget: { iOS: "16.0" } }
+settings: { base: { SWIFT_VERSION: "5.0", CODE_SIGNING_ALLOWED: "NO", TARGETED_DEVICE_FAMILY: "1", MARKETING_VERSION: "1.0", CURRENT_PROJECT_VERSION: "1" } }
+targets:
+  ShopHelper:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies: [{ target: ScreenReader }]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: kz.shophelper.ios, ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon } }
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Помощник
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+  ScreenReader:
+    type: app-extension
+    platform: iOS
+    sources: [Ext]
+    dependencies: [{ sdk: ReplayKit.framework }]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: kz.shophelper.ios.reader } }
+    info:
+      path: Ext/Info.plist
+      properties:
+        CFBundleDisplayName: Помощник покупок
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.broadcast-services-upload, NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).Handler, RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer }
