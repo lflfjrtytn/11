@@ -20,3 +20,8 @@ jobs:
         with: { name: check, path: shots }
       - uses: actions/upload-artifact@v4
         with: { name: shop-helper, path: out/shop-helper.apk }
+      - if: always()
+        run: |
+          mkdir -p dist/check; cp out/shop-helper.apk dist/ || true; cp shots/*.png dist/check/ || true
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add -f dist; git commit -qm "Готовый APK и снимки проверки" && git push || true
