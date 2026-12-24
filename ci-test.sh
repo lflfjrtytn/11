@@ -18,6 +18,10 @@ adb shell input tap $((W - 37*D/160)) $((493*D/160)); sleep 9; adb exec-out scre
 grep_log() { adb logcat -d -s ShopHelper chromium | tail -40; }; echo "=== LOG"; grep_log
 adb shell input tap $((W/2)) $((H - 105*D/160)); sleep 3; adb exec-out screencap -p > shots/4b-order.png
 adb shell input keyevent BACK; sleep 2; adb exec-out screencap -p > shots/5-closed.png
+adb shell input tap $((W - 37*D/160)) $((493*D/160)); sleep 4
+adb shell input tap $((W*788/1000)) $((H*497/1000)); sleep 3; adb exec-out screencap -p > shots/5a-settings.png
+adb shell input tap $((W*75/100)) $((H*50/100)); sleep 3; adb shell input text 2.5; sleep 2; adb exec-out screencap -p > shots/5b-typing.png
+adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 2
 adb shell input keyevent HOME; sleep 3; adb exec-out screencap -p > shots/6-home.png
 adb logcat -d > shots/log.txt
 echo "=== CRASHES"; grep -A25 "FATAL EXCEPTION" shots/log.txt; grep -iE "chromium.*(error|uncaught)|ShopHelper" shots/log.txt | head

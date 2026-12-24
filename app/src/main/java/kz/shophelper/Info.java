@@ -25,7 +25,14 @@ final class Info {
     r.secret = Pattern.compile("提交订单|确认订单|身份证|银行卡号|支付密码|ИИН|(?i:submit order|place order|card number|id number)").matcher(t).find();
     r.list = r.prices.size() >= 5;
     r.product = !r.prices.isEmpty() && !r.secret && Pattern.compile("(?im)^\\s*(发起拼单|单独购买|立即购买|免拼购买|去拼单|直接拼成|buy now|buy alone|buy individually|start group( buy)?|купить( сейчас)?|начать групповую покупку)").matcher(t).find();
-    for (String l : t.split("\n")) { l = l.trim(); if (l.length() > 9 && l.length() < 140 && l.length() > r.title.length() && !l.matches("(?s).*[¥￥].*") && !l.contains("http")) r.title = l; }
+    // название: самая длинная строка, у иероглифов вес вдвое больше, служебные строки пропускаем
+    int best = 0;
+    for (String l : t.split("\n")) {
+      l = l.trim();
+      if (l.length() < 8 || l.length() > 160 || l.contains("http") || Pattern.compile("[¥￥]|(?i)shipping|deliver|refund|доставк|возврат|包邮|运费|退款|发货|已拼|评价").matcher(l).find()) continue;
+      int w = 0; for (int i = 0; i < l.length(); i++) w += l.charAt(i) >= 0x4e00 && l.charAt(i) <= 0x9fff ? 2 : 1;
+      if (w > best) { best = w; r.title = l; }
+    }
     r.free = Pattern.compile("free\\s+shipping\\s+to\\s+kazakhstan|哈萨克斯坦\\s*(包邮|免邮)|KZ\\s*包邮|бесплатная доставка в казахстан", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(t).find();
     add(t, r.good, "旗舰店|(?i:flagship)", "Написано «флагманский магазин». Сверьте название с брендом");
     add(t, r.good, "假一赔十", "Продавец обещает 10-кратную компенсацию за подделку");
